@@ -14,6 +14,7 @@ app/.env.*.local
 # PERSONAL / PRIVATE DATA — NEVER COMMIT TO PUBLIC GITHUB
 app/src/config.local.js
 app/public/personal/
+backend/script-properties.local.txt
 SETUP_PRIVATE.md
 
 # OS & editor
