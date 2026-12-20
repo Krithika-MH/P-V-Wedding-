@@ -1,0 +1,9 @@
+# Google Apps Script — Script Properties (Server-Side Secrets)
+# Add these in Apps Script -> Project Settings -> Script Properties.
+# NEVER put PRIVATE_FOLDER_ID or FAMILY_PIN in frontend .env!
+
+PUBLIC_FOLDER_ID=your_public_album_drive_folder_id
+PRIVATE_FOLDER_ID=your_private_family_drop_drive_folder_id
+WISHES_FOLDER_ID=your_wishes_media_drive_folder_id
+SHEET_ID=your_google_spreadsheet_id
+FAMILY_PIN=1234

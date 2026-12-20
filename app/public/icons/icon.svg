@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#1E4B3C"/>
+      <stop offset="100%" stop-color="#0B1D17"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6E8B1"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#A8892B"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="40" fill="url(#g)"/>
+  <rect x="12" y="12" width="168" height="168" rx="30" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity="0.7"/>
+  <!-- Stylized Kuthuvilakku Lamp -->
+  <path d="M96 34c7 11 11 18 11 26a11 11 0 1 1-22 0c0-8 4-15 11-26z" fill="#F2B632"/>
+  <path d="M96 44c3.5 6 5.5 9.5 5.5 14a5.5 5.5 0 1 1-11 0c0-4.5 2-8 5.5-14z" fill="#FFF4C2"/>
+  <path d="M62 76h68c-4 15-16 23-34 23s-30-8-34-23z" fill="url(#gold)"/>
+  <rect x="91" y="96" width="10" height="44" rx="4" fill="url(#gold)"/>
+  <ellipse cx="96" cy="116" rx="14" ry="4" fill="url(#gold)"/>
+  <path d="M68 152c6-9 18-13 28-13s22 4 28 13z" fill="url(#gold)"/>
+  <rect x="58" y="150" width="76" height="7" rx="3.5" fill="url(#gold)"/>
+</svg>
