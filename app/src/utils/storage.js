@@ -30,12 +30,14 @@ export function getDeviceId() {
 export function getGuestProfile() {
   return getStored('wedding_guest_profile', {
     name: '',
-    team: 'bride',
-    city: '',
+    phone: '',
+    signedIn: false,
+    guests: 1,
+    dates: [],
+    note: '',
     rsvpId: '',
-    checkedIn: false,
-    selfieData: '',
     avatar: null,
+    selfieData: '',
   });
 }
 
@@ -44,4 +46,18 @@ export function saveGuestProfile(patch) {
   const next = { ...prev, ...patch };
   setStored('wedding_guest_profile', next);
   return next;
+}
+
+export function signOutGuest() {
+  setStored('wedding_guest_profile', {
+    name: '',
+    phone: '',
+    signedIn: false,
+    guests: 1,
+    dates: [],
+    note: '',
+    rsvpId: '',
+    avatar: null,
+    selfieData: '',
+  });
 }

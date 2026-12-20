@@ -78,7 +78,7 @@ function ensureTabs(ss) {
   const headers = {
     [TABS.UPLOADS]: ['id', 'timestamp', 'name', 'caption', 'eventTag', 'visibility', 'fileId', 'mimeType', 'width', 'height', 'hearts', 'deviceId'],
     [TABS.WISHES]: ['id', 'timestamp', 'name', 'type', 'text', 'color', 'sticker', 'avatarJson', 'mediaFileId', 'mimeType', 'deviceId'],
-    [TABS.RSVP]: ['id', 'timestamp', 'name', 'team', 'city', 'lat', 'lng', 'guests', 'attending', 'foodNote', 'photoData', 'avatarJson', 'checkedIn', 'deviceId'],
+    [TABS.RSVP]: ['id', 'timestamp', 'name', 'phone', 'dates', 'guests', 'note', 'side', 'deviceId'],
     [TABS.TRIVIA]: ['id', 'timestamp', 'name', 'score', 'total', 'team', 'deviceId'],
     [TABS.FEEDBACK]: ['id', 'timestamp', 'name', 'rating', 'moment', 'deviceId'],
     [TABS.HEARTS]: ['id', 'timestamp', 'photoId', 'deviceId'],
@@ -192,16 +192,11 @@ function doGet(e) {
         id: r.id,
         timestamp: r.timestamp,
         name: r.name,
-        team: r.team || 'bride',
-        city: r.city,
-        lat: Number(r.lat) || 0,
-        lng: Number(r.lng) || 0,
+        phone: String(r.phone || ''),
+        dates: String(r.dates || '').split(',').map((s) => s.trim()).filter(Boolean),
         guests: Number(r.guests) || 1,
-        attending: r.attending || 'yes',
-        foodNote: r.foodNote || '',
-        photoData: r.photoData || '',
-        avatar: safeParseJson(r.avatarJson),
-        checkedIn: String(r.checkedIn) === 'true' || r.checkedIn === true,
+        note: r.note || '',
+        side: r.side || '',
       }));
       return jsonOut({ ok: true, rsvps: rows });
     }
@@ -289,23 +284,30 @@ function doPost(e) {
 
     if (action === 'submitRsvp') {
       const sh = ss.getSheetByName(TABS.RSVP);
+      const nameClean = sanitizeText(body.name, 80);
+      const phoneClean = sanitizeText(body.phone, 24);
+      const datesArr = Array.isArray(body.dates) ? body.dates.map((d) => sanitizeText(d, 20)).filter(Boolean) : [];
+      const datesStr = datesArr.join(',');
+      const guestsNum = Math.max(1, Math.min(20, Number(body.guests) || 1));
+      const noteClean = sanitizeText(body.note, 200);
+      const sideClean = sanitizeText(body.side, 20);
+
+      // Update existing row if same name + phone signs in again (consistent guest record!)
+      const values = sh.getDataRange().getValues();
+      const head = values[0];
+      const nCol = head.indexOf('name');
+      const pCol = head.indexOf('phone');
+      for (let i = 1; i < values.length; i++) {
+        const sameName = String(values[i][nCol] || '').trim().toLowerCase() === nameClean.toLowerCase();
+        const samePhone = !phoneClean || String(values[i][pCol] || '').trim() === phoneClean;
+        if (sameName && samePhone) {
+          sh.getRange(i + 1, 2, 1, 7).setValues([[new Date().toISOString(), nameClean, phoneClean, datesStr, guestsNum, noteClean, sideClean]]);
+          return jsonOut({ ok: true, id: values[i][0], updated: true });
+        }
+      }
+
       const id = Utilities.getUuid();
-      sh.appendRow([
-        id,
-        new Date().toISOString(),
-        sanitizeText(body.name, 80),
-        sanitizeText(body.team || 'bride', 16),
-        sanitizeText(body.city, 80),
-        Number(body.lat) || 0,
-        Number(body.lng) || 0,
-        Math.max(1, Math.min(20, Number(body.guests) || 1)),
-        sanitizeText(body.attending || 'yes', 16),
-        sanitizeText(body.foodNote, 180),
-        sanitizeText(body.photoData, 45000),
-        body.avatar ? JSON.stringify(body.avatar).slice(0, 2000) : '',
-        'false',
-        sanitizeText(body.deviceId, 60),
-      ]);
+      sh.appendRow([id, new Date().toISOString(), nameClean, phoneClean, datesStr, guestsNum, noteClean, sideClean, sanitizeText(body.deviceId, 60)]);
       return jsonOut({ ok: true, id });
     }
 

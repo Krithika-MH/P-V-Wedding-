@@ -98,19 +98,19 @@ export async function generateBlessingCardPng({ name, blessing, langCode = 'en',
   canvas.height = h;
   const ctx = canvas.getContext('2d');
 
-  // Deep temple emerald radial backdrop
-  const bg = ctx.createRadialGradient(w / 2, h * 0.44, 80, w / 2, h / 2, h * 0.65);
-  bg.addColorStop(0, '#1C4638');
-  bg.addColorStop(0.55, '#112A22');
-  bg.addColorStop(1, '#091712');
+  // Warm royal Kanjeevaram kumkum maroon & antique gold backdrop
+  const bg = ctx.createRadialGradient(w / 2, h * 0.42, 80, w / 2, h / 2, h * 0.68);
+  bg.addColorStop(0, '#8E1E3C');
+  bg.addColorStop(0.55, '#6B132B');
+  bg.addColorStop(1, '#3E0A18');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  drawTempleFrame(ctx, w, h, 48, '#D4AF37');
+  drawTempleFrame(ctx, w, h, 48, '#E0B84C');
 
   // Unique seeded Sikku Kolam
-  drawKolamOnCanvas(ctx, name || 'Guest', w / 2, 740, 590, '#D4AF37', 3.4, 0.9);
-  drawKolamOnCanvas(ctx, name || 'Guest', w / 2, 740, 320, '#F6E8B1', 2, 0.45);
+  drawKolamOnCanvas(ctx, name || 'Guest', w / 2, 740, 590, '#E0B84C', 3.4, 0.9);
+  drawKolamOnCanvas(ctx, name || 'Guest', w / 2, 740, 320, '#FAF4E8', 2, 0.42);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#F0CF65';
@@ -132,7 +132,7 @@ export async function generateBlessingCardPng({ name, blessing, langCode = 'en',
   ctx.fillStyle = 'rgba(246, 232, 177, 0.78)';
   ctx.font = '500 30px "Inter", sans-serif';
   ctx.fillText(`Kolam uniquely woven for ${name || 'you'}`, w / 2, 1675);
-  ctx.fillText(`${CONFIG.venueCity} • ${CONFIG.weddingDateDisplay}`, w / 2, 1730);
+  ctx.fillText(CONFIG.weddingDateDisplay, w / 2, 1730);
 
   return {
     dataUrl: canvas.toDataURL('image/png'),
@@ -178,7 +178,7 @@ export async function generateThankYouCardPng({ name, message, langCode = 'en', 
   ctx.fillText(`With love, ${CONFIG.brideName} & ${CONFIG.groomName}`, w / 2, 1660);
   ctx.fillStyle = 'rgba(251,248,243,0.72)';
   ctx.font = '500 28px "Inter", sans-serif';
-  ctx.fillText(`${CONFIG.venueCity} • ${CONFIG.weddingDateDisplay}`, w / 2, 1720);
+  ctx.fillText(CONFIG.weddingDateDisplay, w / 2, 1720);
 
   return {
     dataUrl: canvas.toDataURL('image/png'),
@@ -189,7 +189,7 @@ export async function generateThankYouCardPng({ name, message, langCode = 'en', 
 /** 3. Digi Polaroid (Couple + Guest Avatar or Real Selfie) */
 export async function generateDigiPolaroidPng({
   guestName = 'Guest',
-  caption = 'Celebrating love at Srirangam!',
+  caption = '',
   backdrop = 'gopuram', // gopuram | mandap | sunset
   frameStyle = 'polaroid', // polaroid | kanjeevaram | film
   hasJasmine = false,
@@ -315,7 +315,7 @@ export async function generateDigiPolaroidPng({
   ctx.fillText(caption || `${guestName} with ${CONFIG.brideName} & ${CONFIG.groomName}`, w / 2, 1125);
   ctx.fillStyle = textDark ? '#8B1E3F' : '#FBF8F3';
   ctx.font = '600 30px "Cormorant Garamond", serif';
-  ctx.fillText(`${guestName}  •  ${CONFIG.brideName} & ${CONFIG.groomName}  •  ${CONFIG.venueCity}`, w / 2, 1205);
+  ctx.fillText(`${guestName}  •  ${CONFIG.brideName} & ${CONFIG.groomName}`, w / 2, 1205);
   ctx.fillStyle = textDark ? 'rgba(17,42,34,0.55)' : 'rgba(246,232,177,0.7)';
   ctx.font = '500 22px "Inter", sans-serif';
   ctx.fillText(CONFIG.weddingDateDisplay, w / 2, 1255);
@@ -417,7 +417,170 @@ export async function generateRecipeCardPng(recipe = CONFIG.familyRecipe) {
   };
 }
 
-/** 6. Download all Thamboolam keepsakes bundled in one ZIP */
+/** 6. Heirloom One-Page Traditional Printable THAMBOOLAM PDF (replaces ZIP!) */
+export async function generateThamboolamOnePagerPdf({
+  guestName = 'Dear Guest',
+  blessing = '',
+  fortune = '',
+  recipe = CONFIG.familyRecipe,
+  langCode = 'en',
+  fontFamily = '"Cormorant Garamond", serif',
+}) {
+  await ensureLanguageFontLoaded(langCode);
+  const w = 1240;
+  const h = 1754; // A4 print-ready @ 150 DPI
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  // Warm royal sandalwood silk ivory base
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#FAF3E3');
+  bg.addColorStop(0.55, '#F6EAD2');
+  bg.addColorStop(1, '#E6F0EA');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Multi-colour Kanjeevaram temple border stripes
+  ctx.fillStyle = '#236B43';
+  ctx.fillRect(0, 0, w, 18);
+  ctx.fillRect(0, h - 18, w, 18);
+  ctx.fillStyle = '#E69F1F';
+  ctx.fillRect(0, 18, w, 10);
+  ctx.fillRect(0, h - 28, w, 10);
+  ctx.fillStyle = '#841B38';
+  ctx.fillRect(0, 28, w, 8);
+  ctx.fillRect(0, h - 36, w, 8);
+
+  drawTempleFrame(ctx, w, h, 56, '#C89828');
+
+  // Custom P & V Royal Crest Seal drawn cleanly at top
+  const bInit = (CONFIG.brideName || 'P')[0].toUpperCase();
+  const gInit = (CONFIG.groomName || 'V')[0].toUpperCase();
+  ctx.save();
+  ctx.fillStyle = '#841B38';
+  ctx.beginPath();
+  ctx.arc(w / 2, 138, 56, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#E5BE52';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = '#FAF3E3';
+  ctx.textAlign = 'center';
+  ctx.font = '700 42px "Cormorant Garamond", serif';
+  ctx.fillText(`${bInit} & ${gInit}`, w / 2, 152);
+  ctx.restore();
+
+  // Traditional heading
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#15636E';
+  ctx.font = '600 28px "Inter", sans-serif';
+  ctx.fillText('DIGITAL THAMBOOLAM  •  ஆசீர்வாத மடல்', w / 2, 248);
+
+  ctx.fillStyle = '#841B38';
+  ctx.font = '700 72px "Cormorant Garamond", serif';
+  ctx.fillText(`${CONFIG.brideName} & ${CONFIG.groomName}`, w / 2, 330);
+
+  ctx.fillStyle = '#236B43';
+  ctx.font = '600 32px "Noto Serif Tamil", serif';
+  ctx.fillText('வாழ்க வளமுடன்  •  மணமக்களுக்கு வாழ்த்துக்கள்', w / 2, 386);
+
+  // Unique name-seeded traditional Sikku Kolam centerpiece
+  drawKolamOnCanvas(ctx, guestName, w / 2, 560, 260, '#C89828', 2.8, 0.92);
+  drawKolamOnCanvas(ctx, guestName, w / 2, 560, 140, '#841B38', 1.8, 0.55);
+
+  // Presented to Guest
+  ctx.fillStyle = '#9A7218';
+  ctx.font = '600 24px "Inter", sans-serif';
+  ctx.fillText('WITH GRATITUDE & BLESSINGS FOR', w / 2, 742);
+  ctx.fillStyle = '#2B1A13';
+  ctx.font = `700 58px ${fontFamily}`;
+  wrapText(ctx, guestName || 'Dear Guest', w / 2, 812, 920, 68);
+
+  // Elevated heartfelt Thank-You note from the couple
+  ctx.fillStyle = 'rgba(255, 252, 245, 0.92)';
+  ctx.strokeStyle = '#C89828';
+  ctx.lineWidth = 2.5;
+  ctx.fillRect(110, 868, w - 220, 224);
+  ctx.strokeRect(110, 868, w - 220, 224);
+
+  ctx.fillStyle = '#841B38';
+  ctx.font = '700 30px "Cormorant Garamond", serif';
+  ctx.fillText('A Heartfelt Thank You', w / 2, 920);
+
+  ctx.fillStyle = '#2B1A13';
+  ctx.font = 'italic 30px "Cormorant Garamond", serif';
+  wrapText(
+    ctx,
+    `Thank you for gracing our wedding with your blessings, laughter, and love. Every prayer whispered and every moment shared with us will remain our greatest treasure as we begin this sacred journey together.`,
+    w / 2,
+    972,
+    920,
+    44
+  );
+
+  // Two side-by-side Thamboolam blessings panels
+  const panelY = 1132;
+  const panelW = 490;
+  const panelH = 225;
+
+  // Left: Blessing
+  ctx.fillStyle = '#FFF9E8';
+  ctx.strokeStyle = '#E69F1F';
+  ctx.fillRect(110, panelY, panelW, panelH);
+  ctx.strokeRect(110, panelY, panelW, panelH);
+  ctx.fillStyle = '#841B38';
+  ctx.font = '700 26px "Inter", sans-serif';
+  ctx.fillText('THENGAI • BLESSING', 110 + panelW / 2, panelY + 48);
+  ctx.fillStyle = '#2B1A13';
+  ctx.font = `500 28px ${fontFamily}`;
+  wrapText(ctx, `“${blessing}”`, 110 + panelW / 2, panelY + 106, panelW - 56, 40);
+
+  // Right: Auspicious Year Note
+  const rx = w - 110 - panelW;
+  ctx.fillStyle = '#E9F3F4';
+  ctx.strokeStyle = '#15636E';
+  ctx.fillRect(rx, panelY, panelW, panelH);
+  ctx.strokeRect(rx, panelY, panelW, panelH);
+  ctx.fillStyle = '#15636E';
+  ctx.font = '700 26px "Inter", sans-serif';
+  ctx.fillText('VETHALAI • YEAR WISH', rx + panelW / 2, panelY + 48);
+  ctx.fillStyle = '#2B1A13';
+  ctx.font = `500 28px ${fontFamily}`;
+  wrapText(ctx, `“${fortune}”`, rx + panelW / 2, panelY + 106, panelW - 56, 40);
+
+  // Traditional Sakkara Pongal Recipe Strip
+  ctx.fillStyle = 'rgba(255, 252, 245, 0.94)';
+  ctx.strokeStyle = '#236B43';
+  ctx.fillRect(110, 1396, w - 220, 200);
+  ctx.strokeRect(110, 1396, w - 220, 200);
+  ctx.fillStyle = '#236B43';
+  ctx.font = '700 24px "Inter", sans-serif';
+  ctx.fillText(`TRADITIONAL SWEET  •  ${recipe.title.toUpperCase()}`, w / 2, 1442);
+  ctx.fillStyle = '#2B1A13';
+  ctx.font = '500 23px "Inter", sans-serif';
+  wrapText(ctx, recipe.ingredients.join('  •  '), w / 2, 1488, 920, 34);
+  ctx.fillStyle = '#841B38';
+  ctx.font = 'italic 26px "Cormorant Garamond", serif';
+  ctx.fillText(recipe.secretTip, w / 2, 1564);
+
+  // Footer signature
+  ctx.fillStyle = '#841B38';
+  ctx.font = '700 32px "Cormorant Garamond", serif';
+  ctx.fillText(`With love & gratitude,  ${CONFIG.brideName} & ${CONFIG.groomName}  •  ${CONFIG.weddingDateDisplay}`, w / 2, 1664);
+
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [595, 842], compress: true });
+  pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 595, 842, undefined, 'FAST');
+  const safeName = String(guestName || 'Guest').replace(/[^a-zA-Z0-9_-]/g, '');
+  return {
+    blob: pdf.output('blob'),
+    filename: `Thamboolam-${safeName || 'Guest'}.pdf`,
+    previewUrl: canvas.toDataURL('image/jpeg', 0.85),
+  };
+}
+
+/** 6b. Kept only for compatibility */
 export async function downloadAllThamboolamZip(files, zipName = 'Digital-Thamboolam.zip') {
   const zip = new JSZip();
   for (const item of files) {
@@ -498,149 +661,122 @@ export async function buildWeddingAlbumPdf({
 
   // --- COVER PAGE ---
   onProgress?.(10);
-  ctx.fillStyle = style === 'editorial' ? '#181818' : '#112A22';
+  ctx.fillStyle = style === 'editorial' ? '#FAF4E8' : '#7A1833';
   ctx.fillRect(0, 0, pageW, pageH);
-  drawTempleFrame(ctx, pageW, pageH, 54, '#D4AF37');
-  drawKolamOnCanvas(ctx, CONFIG.brideName + CONFIG.groomName, pageW / 2, pageH * 0.44, 520, '#D4AF37', 2.4, 0.34);
+  drawTempleFrame(ctx, pageW, pageH, 54, '#E0B84C');
+  drawKolamOnCanvas(ctx, CONFIG.brideName + CONFIG.groomName, pageW / 2, pageH * 0.44, 520, '#E0B84C', 2.4, 0.3);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#F0CF65';
+  ctx.fillStyle = style === 'editorial' ? '#9A7218' : '#F3E3B3';
   ctx.font = '600 28px "Inter", sans-serif';
   ctx.fillText('WEDDING ALBUM', pageW / 2, pageH * 0.24);
 
-  ctx.fillStyle = '#FBF8F3';
+  ctx.fillStyle = style === 'editorial' ? '#7A1833' : '#FAF4E8';
   ctx.font = '700 84px "Cormorant Garamond", serif';
   wrapText(ctx, `${CONFIG.brideName} & ${CONFIG.groomName}`, pageW / 2, pageH * 0.44, pageW - 200, 96);
 
-  ctx.fillStyle = '#F6E8B1';
+  ctx.fillStyle = style === 'editorial' ? '#2B1A13' : '#F3E3B3';
   ctx.font = '500 32px "Noto Serif Tamil", serif';
-  ctx.fillText('மணமக்களுக்கு வாழ்த்துக்கள் • வாழ்க வளமுடன்', pageW / 2, pageH * 0.56);
+  ctx.fillText('வாழ்க வளமுடன் • மணமக்களுக்கு வாழ்த்துக்கள்', pageW / 2, pageH * 0.56);
 
-  ctx.fillStyle = '#D4AF37';
+  ctx.fillStyle = style === 'editorial' ? '#7A1833' : '#E0B84C';
   ctx.font = '500 30px "Inter", sans-serif';
-  ctx.fillText(`${CONFIG.venueCity}  •  ${CONFIG.weddingDateDisplay}`, pageW / 2, pageH * 0.72);
+  ctx.fillText(CONFIG.weddingDateDisplay, pageW / 2, pageH * 0.72);
 
-  ctx.fillStyle = 'rgba(251,248,243,0.78)';
+  ctx.fillStyle = style === 'editorial' ? 'rgba(43,26,19,0.75)' : 'rgba(250,244,232,0.82)';
   ctx.font = 'italic 32px "Cormorant Garamond", serif';
   ctx.fillText(`Compiled by ${compiledBy}`, pageW / 2, pageH * 0.84);
   commitPage(true);
 
   // --- DEDICATION PAGE ---
-  const pageBg = style === 'editorial' ? '#FFFFFF' : style === 'scrapbook' ? '#EFE5D1' : '#FBF8F3';
+  const pageBg = style === 'editorial' ? '#FFFFFF' : style === 'scrapbook' ? '#EFE0C4' : '#FAF4E8';
   ctx.fillStyle = pageBg;
   ctx.fillRect(0, 0, pageW, pageH);
-  if (style === 'classic') drawTempleFrame(ctx, pageW, pageH, 48, '#D4AF37');
+  if (style === 'classic') drawTempleFrame(ctx, pageW, pageH, 48, '#C6972E');
   ctx.textAlign = 'center';
-  ctx.fillStyle = style === 'editorial' ? '#112A22' : '#8B1E3F';
-  ctx.font = '600 34px "Caveat", cursive';
-  ctx.fillText('a keepsake for always', pageW / 2, pageH * 0.38);
-  ctx.fillStyle = '#112A22';
-  ctx.font = `600 44px ${fontFamily}`;
-  wrapText(ctx, dedicationText || `For every smile shared and blessing spoken at ${CONFIG.venueCity}.`, pageW / 2, pageH * 0.48, pageW - 240, 68);
+  ctx.fillStyle = '#7A1833';
+  ctx.font = '600 36px "Caveat", cursive';
+  ctx.fillText('with heartfelt blessings', pageW / 2, pageH * 0.38);
+  ctx.fillStyle = '#2B1A13';
+  ctx.font = `600 42px ${fontFamily}`;
+  wrapText(ctx, dedicationText || `Memories from the wedding of ${CONFIG.brideName} & ${CONFIG.groomName}.`, pageW / 2, pageH * 0.48, pageW - 240, 66);
   commitPage(false);
 
-  // --- GROUP PHOTOS BY CHAPTER (eventTag) INTO 1-TO-4 PHOTO SPREADS ---
-  const chapters = {};
-  resolved.forEach((r) => {
-    const tag = r.photo.eventTag || 'candid';
-    if (!chapters[tag]) chapters[tag] = [];
-    chapters[tag].push(r);
-  });
-
-  const tagEntries = Object.entries(chapters);
+  // --- UNIFIED PHOTO SPREADS (NO chapter dividers — clean single royal template!) ---
+  const perPage = resolved.length >= 4 ? 2 : Math.max(1, resolved.length);
   let processed = 0;
-  for (const [tag, items] of tagEntries) {
-    // Subtle chapter divider
-    ctx.fillStyle = style === 'classic' ? '#F3ECE0' : pageBg;
+  for (let i = 0; i < resolved.length; i += perPage) {
+    const slice = resolved.slice(i, i + perPage);
+    ctx.fillStyle = pageBg;
     ctx.fillRect(0, 0, pageW, pageH);
-    if (style === 'classic') drawTempleFrame(ctx, pageW, pageH, 48, '#8B1E3F');
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#A8892B';
-    ctx.font = '600 24px "Inter", sans-serif';
-    ctx.fillText('CHAPTER', pageW / 2, pageH * 0.43);
-    ctx.fillStyle = '#112A22';
-    ctx.font = '700 76px "Cormorant Garamond", serif';
-    ctx.fillText(tag.charAt(0).toUpperCase() + tag.slice(1), pageW / 2, pageH * 0.52);
-    drawKolamOnCanvas(ctx, tag, pageW / 2, pageH * 0.67, 160, '#D4AF37', 2, 0.55);
+    if (style === 'classic') drawTempleFrame(ctx, pageW, pageH, 36, '#C6972E');
+
+    const slots =
+      slice.length === 1
+        ? [{ x: 110, y: 120, w: pageW - 220, h: pageH - 300 }]
+        : [
+            { x: 96, y: 100, w: pageW - 192, h: (pageH - 300) / 2 - 20 },
+            { x: 96, y: 100 + (pageH - 300) / 2 + 24, w: pageW - 192, h: (pageH - 300) / 2 - 20 },
+          ];
+
+    slice.forEach((entry, idx) => {
+      const s = slots[idx];
+      ctx.save();
+      if (style === 'scrapbook') {
+        ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
+        ctx.rotate(idx % 2 === 0 ? -0.022 : 0.018);
+        ctx.translate(-(s.x + s.w / 2), -(s.y + s.h / 2));
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(43,26,19,0.16)';
+        ctx.shadowBlur = 20;
+        ctx.fillRect(s.x - 16, s.y - 16, s.w + 32, s.h + 72);
+        ctx.shadowBlur = 0;
+      }
+      if (entry.img) {
+        const imgRatio = entry.img.width / entry.img.height;
+        const slotRatio = s.w / s.h;
+        let dw = s.w;
+        let dh = s.h;
+        if (imgRatio > slotRatio) dh = s.w / imgRatio;
+        else dw = s.h * imgRatio;
+        const dx = s.x + (s.w - dw) / 2;
+        const dy = s.y + (s.h - dh) / 2;
+        ctx.drawImage(entry.img, dx, dy, dw, dh);
+        if (style === 'classic') {
+          ctx.strokeStyle = '#C6972E';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(dx - 4, dy - 4, dw + 8, dh + 8);
+        }
+      }
+      const label = entry.photo.caption
+        ? entry.photo.caption
+        : entry.photo.timestamp
+          ? new Date(entry.photo.timestamp).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+          : CONFIG.weddingDateDisplay;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2B1A13';
+      ctx.font = '500 22px "Inter", sans-serif';
+      ctx.fillText(label, s.x + s.w / 2, s.y + s.h + (style === 'scrapbook' ? 38 : 34));
+      ctx.restore();
+    });
+
     commitPage(false);
-
-    // Chunk into 2 per page (or 4 for > 6 in chapter)
-    const perPage = items.length >= 4 ? 2 : items.length;
-    for (let i = 0; i < items.length; i += perPage) {
-      const slice = items.slice(i, i + perPage);
-      ctx.fillStyle = pageBg;
-      ctx.fillRect(0, 0, pageW, pageH);
-      if (style === 'classic') drawTempleFrame(ctx, pageW, pageH, 36, '#D4AF37');
-
-      const slots =
-        slice.length === 1
-          ? [{ x: 110, y: 120, w: pageW - 220, h: pageH - 300 }]
-          : [
-              { x: 96, y: 100, w: pageW - 192, h: (pageH - 300) / 2 - 20 },
-              { x: 96, y: 100 + (pageH - 300) / 2 + 24, w: pageW - 192, h: (pageH - 300) / 2 - 20 },
-            ];
-
-      slice.forEach((entry, idx) => {
-        const s = slots[idx];
-        ctx.save();
-        if (style === 'scrapbook') {
-          ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
-          ctx.rotate(idx % 2 === 0 ? -0.025 : 0.022);
-          ctx.translate(-(s.x + s.w / 2), -(s.y + s.h / 2));
-          ctx.fillStyle = '#FFFFFF';
-          ctx.shadowColor = 'rgba(17,42,34,0.18)';
-          ctx.shadowBlur = 22;
-          ctx.fillRect(s.x - 16, s.y - 16, s.w + 32, s.h + 76);
-          ctx.shadowBlur = 0;
-        }
-        if (entry.img) {
-          const imgRatio = entry.img.width / entry.img.height;
-          const slotRatio = s.w / s.h;
-          let dw = s.w;
-          let dh = s.h;
-          if (imgRatio > slotRatio) {
-            dh = s.w / imgRatio;
-          } else {
-            dw = s.h * imgRatio;
-          }
-          const dx = s.x + (s.w - dw) / 2;
-          const dy = s.y + (s.h - dh) / 2;
-          ctx.drawImage(entry.img, dx, dy, dw, dh);
-          if (style === 'classic') {
-            ctx.strokeStyle = '#D4AF37';
-            ctx.lineWidth = 3;
-            ctx.strokeRect(dx - 4, dy - 4, dw + 8, dh + 8);
-          }
-        }
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#112A22';
-        ctx.font = style === 'scrapbook' ? '600 30px "Caveat", cursive' : 'italic 24px "Cormorant Garamond", serif';
-        ctx.fillText(
-          `${entry.photo.caption || 'Sweet memory'}  —  ${entry.photo.name || 'Guest'}`,
-          s.x + s.w / 2,
-          s.y + s.h + (style === 'scrapbook' ? 40 : 34)
-        );
-        ctx.restore();
-      });
-
-      commitPage(false);
-      processed += slice.length;
-      onProgress?.(Math.min(92, 15 + Math.round((processed / Math.max(1, resolved.length)) * 75)));
-    }
+    processed += slice.length;
+    onProgress?.(Math.min(92, 15 + Math.round((processed / Math.max(1, resolved.length)) * 75)));
   }
 
   // --- THANK YOU BACK PAGE ---
-  ctx.fillStyle = '#112A22';
+  ctx.fillStyle = '#7A1833';
   ctx.fillRect(0, 0, pageW, pageH);
-  drawTempleFrame(ctx, pageW, pageH, 54, '#D4AF37');
+  drawTempleFrame(ctx, pageW, pageH, 54, '#E0B84C');
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#F0CF65';
+  ctx.fillStyle = '#F3E3B3';
   ctx.font = '600 54px "Caveat", cursive';
-  ctx.fillText('Thank you for being part of our story', pageW / 2, pageH * 0.44);
-  ctx.fillStyle = '#FBF8F3';
+  ctx.fillText('Thank you for celebrating with us', pageW / 2, pageH * 0.44);
+  ctx.fillStyle = '#FAF4E8';
   ctx.font = '700 60px "Cormorant Garamond", serif';
   ctx.fillText(`${CONFIG.brideName} & ${CONFIG.groomName}`, pageW / 2, pageH * 0.54);
-  ctx.fillStyle = '#D4AF37';
+  ctx.fillStyle = '#E0B84C';
   ctx.font = '500 28px "Noto Serif Tamil", serif';
   ctx.fillText('வாழ்க வளமுடன்', pageW / 2, pageH * 0.62);
   commitPage(false);

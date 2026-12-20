@@ -64,7 +64,7 @@ class WeddingSoundEngine {
     noise.start(now);
   }
 
-  // Sacred Srirangam bronze temple bell
+  // Sacred bronze temple bell
   playBell() {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -89,24 +89,30 @@ class WeddingSoundEngine {
     });
   }
 
-  // Soft nadaswaram-inspired swell in auspicious Mayamalavagowla/Kalyani fifths
+  // Play the user's real uploaded Nadaswaram & Thavil audio cleanly on lamp ignition!
   playNadaswaramSwell() {
+    if (this.muted) return;
+    if (CONFIG.customNadaswaramUrl) {
+      if (!this.customAudio) {
+        this.customAudio = new Audio(CONFIG.customNadaswaramUrl);
+        this.customAudio.volume = 0.55;
+        this.customAudio.loop = true;
+      }
+      this.customAudio.currentTime = 0;
+      const p = this.customAudio.play();
+      if (p && typeof p.then === 'function') {
+        p.catch(() => this.playFallbackDrone());
+      }
+      return;
+    }
+    this.playFallbackDrone();
+  }
+
+  playFallbackDrone() {
     const ctx = this.ensureContext();
     if (!ctx) return;
-
-    // Also try optional user-supplied MP3 if present
-    if (!this.customAudio && CONFIG.customNadaswaramUrl) {
-      const audio = new Audio(CONFIG.customNadaswaramUrl);
-      audio.volume = 0.28;
-      audio.loop = false;
-      audio.play().catch(() => {
-        // Fallback gracefully to Web Audio swell
-      });
-      this.customAudio = audio;
-    }
-
     const now = ctx.currentTime;
-    const notes = [293.66, 369.99, 440, 587.33]; // D4 F#4 A4 D5 warm festive drone
+    const notes = [293.66, 369.99, 440, 587.33];
     notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();

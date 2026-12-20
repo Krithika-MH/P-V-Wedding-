@@ -7,13 +7,13 @@ export function Toast({ message }) {
     <AnimatePresence>
       {message && (
         <motion.div
-          initial={{ opacity: 0, y: -18, scale: 0.94 }}
+          initial={{ opacity: 0, y: -16, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -14, scale: 0.95 }}
-          transition={{ duration: 0.25 }}
+          exit={{ opacity: 0, y: -12, scale: 0.95 }}
+          transition={{ duration: 0.22 }}
           role="status"
           aria-live="polite"
-          className="fixed top-20 left-1/2 -translate-x-1/2 z-[120] max-w-[92vw] px-5 py-3 rounded-full glass-royal border-gold-antique/60 text-alabaster text-sm font-medium shadow-gold-lg flex items-center gap-2.5"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-[140] max-w-[92vw] px-5 py-2.5 rounded-full card-kumkum text-ivory text-xs sm:text-sm font-semibold shadow-royal-lg flex items-center gap-2"
         >
           <Sparkles className="w-4 h-4 text-gold-bright shrink-0" />
           <span className="truncate">{message}</span>

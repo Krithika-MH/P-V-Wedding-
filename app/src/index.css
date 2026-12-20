@@ -1,57 +1,45 @@
-@import 'leaflet/dist/leaflet.css';
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --emerald: #112A22;
-  --emerald-deep: #0B1D17;
-  --emerald-mid: #193B30;
-  --gold: #D4AF37;
-  --gold-bright: #F0CF65;
-  --gold-muted: #A8892B;
-  --alabaster: #FBF8F3;
-  --alabaster-warm: #F3ECE0;
-  --kumkum: #8B1E3F;
-  --turmeric: #F2B632;
-  --peacock: #1D6B80;
+  --ivory: #FAF4E8;
+  --ivory-silk: #F4E9D6;
+  --sandal: #2B1A13;
+  --kumkum: #7A1833;
+  --gold: #C6972E;
+  --gold-bright: #E0B84C;
+  --turmeric: #D99520;
+  --peacock: #1C5C69;
+  --leaf: #235A42;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--emerald);
+  background-color: var(--ivory);
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   font-family: 'Inter', system-ui, sans-serif;
-  background-color: var(--emerald);
-  color: var(--alabaster);
+  background: linear-gradient(180deg, #FAF4E8 0%, #F5EBD7 50%, #F2E3CA 100%);
+  background-attachment: fixed;
+  color: var(--sandal);
   overflow-x: hidden;
   min-height: 100dvh;
 }
 
 /* Script-specific font pairings */
 html[data-lang='ta'] body { font-family: 'Mukta Malar', 'Noto Serif Tamil', 'Inter', sans-serif; }
-html[data-lang='ta'] .font-display-script { font-family: 'Noto Serif Tamil', 'Cormorant Garamond', serif; }
 html[data-lang='kn'] body { font-family: 'Noto Serif Kannada', 'Inter', sans-serif; }
-html[data-lang='kn'] .font-display-script { font-family: 'Noto Serif Kannada', 'Cormorant Garamond', serif; }
 html[data-lang='te'] body { font-family: 'Noto Serif Telugu', 'Inter', sans-serif; }
-html[data-lang='te'] .font-display-script { font-family: 'Noto Serif Telugu', 'Cormorant Garamond', serif; }
 html[data-lang='hi'] body { font-family: 'Noto Serif Devanagari', 'Inter', sans-serif; }
-html[data-lang='hi'] .font-display-script { font-family: 'Noto Serif Devanagari', 'Cormorant Garamond', serif; }
 html[data-lang='ml'] body { font-family: 'Noto Serif Malayalam', 'Inter', sans-serif; }
-html[data-lang='ml'] .font-display-script { font-family: 'Noto Serif Malayalam', 'Cormorant Garamond', serif; }
 
-/* Accessible "Larger text" toggle */
-html.text-large {
-  font-size: 118%;
-}
+html.text-large { font-size: 115%; }
 
-/* Lite mode for reduced-motion or low-end phones */
 html.lite-mode *,
 html.lite-mode *::before,
 html.lite-mode *::after {
@@ -60,65 +48,46 @@ html.lite-mode *::after {
   transition-duration: 120ms !important;
 }
 
-/* Tap target minimum 48px utility */
-.tap-target {
-  min-height: 48px;
-  min-width: 48px;
-}
+.tap-target { min-height: 48px; min-width: 48px; }
 
-/* Royal Glass Surface */
-.glass-royal {
-  background: linear-gradient(145deg, rgba(25, 59, 48, 0.72), rgba(11, 29, 23, 0.84));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(246, 232, 177, 0.14);
-}
-
-.glass-alabaster {
-  background: rgba(251, 248, 243, 0.94);
+/* Luminous Royal Ivory Card */
+.card-royal {
+  background: rgba(255, 252, 245, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  box-shadow: 0 16px 40px rgba(17, 42, 34, 0.12);
+  border: 1px solid rgba(198, 151, 46, 0.34);
+  box-shadow: 0 10px 30px rgba(122, 24, 51, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-/* Kanjeevaram pallu temple border */
-.kanjeevaram-border {
-  position: relative;
-  background-image: repeating-linear-gradient(
-    90deg,
-    #D4AF37 0px,
-    #D4AF37 8px,
-    transparent 8px,
-    transparent 12px
-  );
-  background-size: 100% 3px;
-  background-repeat: no-repeat;
+/* Deep Royal Kumkum Surface (used sparingly for dramatic accents) */
+.card-kumkum {
+  background: linear-gradient(145deg, #7A1833 0%, #570F23 100%);
+  border: 1px solid rgba(224, 184, 76, 0.5);
+  box-shadow: 0 14px 36px rgba(87, 15, 35, 0.24);
+  color: #FAF4E8;
 }
 
-.temple-edge-top {
-  background:
-    linear-gradient(135deg, #D4AF37 25%, transparent 25%) -6px 0,
-    linear-gradient(225deg, #D4AF37 25%, transparent 25%) -6px 0,
-    linear-gradient(315deg, #D4AF37 25%, transparent 25%),
-    linear-gradient(45deg, #D4AF37 25%, transparent 25%);
-  background-size: 12px 12px;
-  background-color: transparent;
-  height: 6px;
-  opacity: 0.72;
+/* Soft subtle silk damask/kolam background layer */
+.silk-bg-pattern {
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(198, 151, 46, 0.08) 0%, transparent 44%),
+    radial-gradient(circle at 82% 76%, rgba(122, 24, 51, 0.06) 0%, transparent 48%),
+    radial-gradient(circle at 50% 0%, rgba(217, 149, 32, 0.09) 0%, transparent 38%);
 }
 
-/* Gold shimmer text */
+/* Royal Gold Shimmer Text on Light/Cream */
+.text-royal-gold {
+  background: linear-gradient(110deg, #7A1833 10%, #B88720 42%, #7A1833 70%, #9A7218 92%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+/* Bright Gold Shimmer Text on Dark Kumkum */
 .text-gold-shimmer {
-  background: linear-gradient(
-    110deg,
-    #D4AF37 15%,
-    #FFF2BE 40%,
-    #F0CF65 55%,
-    #B68E28 75%,
-    #D4AF37 95%
-  );
+  background: linear-gradient(110deg, #D4AF37 15%, #FFF2BE 45%, #E0B84C 65%, #C6972E 92%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -131,130 +100,85 @@ html.lite-mode *::after {
   100% { background-position: -20% center; }
 }
 
-/* Subtle film grain + vignette (hero only) */
-.hero-grain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.055;
-  background-image: radial-gradient(rgba(251, 248, 243, 0.7) 0.5px, transparent 0.5px);
-  background-size: 3px 3px;
-  mix-blend-mode: overlay;
-}
-
-.hero-vignette {
-  box-shadow: inset 0 0 110px rgba(7, 19, 15, 0.65);
-}
-
-/* Floating & swaying animations (GPU transform/opacity only) */
 @keyframes floatGentle {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -8px, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
 }
 
-@keyframes swayGarland {
-  0%, 100% { transform: rotate(-1.2deg); }
-  50% { transform: rotate(1.2deg); }
+@keyframes breathePortrait {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.028) translate3d(0, -3px, 0); }
+}
+
+@keyframes swayGentle {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
 }
 
 @keyframes flameFlicker {
   0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1deg); opacity: 0.96; }
-  25% { transform: scaleY(1.07) scaleX(0.95) rotate(1.5deg); opacity: 1; }
-  50% { transform: scaleY(0.96) scaleX(1.03) rotate(-0.8deg); opacity: 0.92; }
-  75% { transform: scaleY(1.04) scaleX(0.97) rotate(1deg); opacity: 0.99; }
+  30% { transform: scaleY(1.08) scaleX(0.94) rotate(1.4deg); opacity: 1; }
+  65% { transform: scaleY(0.95) scaleX(1.04) rotate(-0.9deg); opacity: 0.93; }
 }
 
 @keyframes petalFall {
-  0% { transform: translate3d(0, -10%, 0) rotate(0deg); opacity: 0; }
-  12% { opacity: 0.9; }
-  85% { opacity: 0.8; }
-  100% { transform: translate3d(var(--drift, 40px), 110vh, 0) rotate(280deg); opacity: 0; }
+  0% { transform: translate3d(0, -8%, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.72; }
+  100% { transform: translate3d(var(--drift, 32px), 98vh, 0) rotate(260deg); opacity: 0; }
 }
 
 @keyframes kenBurns {
   0% { transform: scale(1) translate3d(0, 0, 0); }
-  100% { transform: scale(1.12) translate3d(-2%, -2%, 0); }
+  100% { transform: scale(1.1) translate3d(-2%, -1.5%, 0); }
 }
 
 @keyframes pulseGold {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
-  50% { box-shadow: 0 0 0 12px rgba(212, 175, 55, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(198, 151, 46, 0.42); }
+  50% { box-shadow: 0 0 0 10px rgba(198, 151, 46, 0); }
 }
 
 .animate-float { animation: floatGentle 5.5s ease-in-out infinite; }
-.animate-sway { animation: swayGarland 6.5s ease-in-out infinite; transform-origin: top center; }
-.animate-flame { animation: flameFlicker 1.3s ease-in-out infinite; transform-origin: bottom center; }
-.animate-ken-burns { animation: kenBurns 14s ease-out infinite alternate; }
-.animate-pulse-gold { animation: pulseGold 2.6s ease-in-out infinite; }
+.animate-breathe { animation: breathePortrait 6.5s ease-in-out infinite; }
+.animate-sway { animation: swayGentle 6s ease-in-out infinite; transform-origin: top center; }
+.animate-flame { animation: flameFlicker 1.25s ease-in-out infinite; transform-origin: bottom center; }
+.animate-ken-burns { animation: kenBurns 13s ease-out infinite alternate; }
+.animate-pulse-gold { animation: pulseGold 2.4s ease-in-out infinite; }
 
-/* Satisfying micro-interaction for primary buttons */
 .btn-royal {
   position: relative;
   overflow: hidden;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
 }
-.btn-royal:active {
-  transform: scale(0.95);
-}
-.btn-royal::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.25) 50%, transparent 80%);
-  transform: translateX(-120%);
-  transition: transform 550ms ease;
-}
-.btn-royal:hover::after,
-.btn-royal:focus-visible::after {
-  transform: translateX(120%);
-}
+.btn-royal:active { transform: scale(0.96); }
 
-/* Emerald & Gold stylized Leaflet map filter (attribution stays crisp!) */
-.wedding-map .leaflet-tile-pane {
-  filter: sepia(45%) hue-rotate(105deg) saturate(110%) brightness(62%) contrast(112%);
-}
-.wedding-map .leaflet-container {
-  background: #0F251E;
-  font-family: 'Inter', sans-serif;
-}
-.wedding-map .leaflet-control-attribution {
-  background: rgba(11, 29, 23, 0.78) !important;
-  color: rgba(251, 248, 243, 0.75) !important;
-  font-size: 10px !important;
-}
-.wedding-map .leaflet-control-attribution a {
-  color: #D4AF37 !important;
-}
-.wedding-map .leaflet-control-zoom a {
-  background: #112A22 !important;
-  color: #D4AF37 !important;
-  border-color: rgba(212, 175, 55, 0.4) !important;
-}
-
-/* Route dash animation */
-@keyframes routeFlow {
-  to { stroke-dashoffset: -36; }
-}
-.route-flow {
-  animation: routeFlow 2s linear infinite;
-}
-
-/* Cork / Kraft board texture for Wishes wall */
-.kraft-board {
-  background-color: #C9A97E;
+/* Fine Kanjeevaram temple border strip */
+.kanjeevaram-divider {
+  height: 6px;
   background-image:
-    radial-gradient(rgba(139, 94, 52, 0.18) 1px, transparent 1px),
-    radial-gradient(rgba(255, 244, 224, 0.22) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(160, 120, 74, 0.28), rgba(110, 78, 46, 0.22));
-  background-size: 18px 18px, 26px 26px, 100% 100%;
-  background-position: 0 0, 9px 13px, 0 0;
+    linear-gradient(135deg, #C6972E 25%, transparent 25%),
+    linear-gradient(225deg, #C6972E 25%, transparent 25%),
+    linear-gradient(45deg, #7A1833 25%, transparent 25%),
+    linear-gradient(315deg, #7A1833 25%, transparent 25%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 0, 6px 6px, 6px 6px;
+  opacity: 0.42;
 }
 
-/* Washi tape effect */
+/* Warm parchment Wishes bulletin board */
+.parchment-board {
+  background-color: #EFE0C4;
+  background-image:
+    radial-gradient(rgba(122, 24, 51, 0.05) 1px, transparent 1px),
+    radial-gradient(rgba(198, 151, 46, 0.14) 1px, transparent 1px),
+    linear-gradient(180deg, #F5EAD6 0%, #E7D5B3 100%);
+  background-size: 22px 22px, 32px 32px, 100% 100%;
+  background-position: 0 0, 11px 14px, 0 0;
+}
+
 .washi-tape {
-  background: linear-gradient(90deg, rgba(246, 232, 177, 0.85), rgba(212, 175, 55, 0.65), rgba(246, 232, 177, 0.85));
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  background: linear-gradient(90deg, rgba(224, 184, 76, 0.55), rgba(249, 230, 188, 0.85), rgba(224, 184, 76, 0.55));
+  box-shadow: 0 1px 3px rgba(43, 26, 19, 0.12);
 }
 
 /* 3D Flip Polaroid Card */
@@ -269,25 +193,18 @@ html.lite-mode *::after {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
-.flip-face-back {
-  transform: rotateY(180deg);
-}
+.flip-face-back { transform: rotateY(180deg); }
 
-/* Book page-flip shadow */
-.book-spread {
-  perspective: 1800px;
-}
+.book-spread { perspective: 1800px; }
 .book-page-shadow {
-  box-shadow: inset -12px 0 24px rgba(17, 42, 34, 0.14), 0 14px 36px rgba(0, 0, 0, 0.32);
+  box-shadow: inset -12px 0 24px rgba(122, 24, 51, 0.08), 0 16px 36px rgba(43, 26, 19, 0.18);
 }
 
-/* Custom thin scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: rgba(198, 151, 46, 0.45); border-radius: 999px; }
 
-/* Focus ring accessibility */
 :focus-visible {
-  outline: 2px solid #F0CF65;
+  outline: 2px solid #7A1833;
   outline-offset: 2px;
 }

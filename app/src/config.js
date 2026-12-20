@@ -1,120 +1,61 @@
 /**
- * PUBLIC TEMPLATE CONFIGURATION
- * ------------------------------
- * This file is safe to commit to GitHub — it contains ONLY generic placeholder details.
- * To personalize the site without exposing personal info in Git:
- *   1. Create `src/config.local.js` (already in .gitignore) exporting `localConfig = { ... }`.
- *   2. Place personal couple images inside `public/personal/` (already in .gitignore).
- * Any field in `config.local.js` automatically overrides the defaults below.
+ * PUBLIC TEMPLATE CONFIGURATION (Sanitized for GitHub)
+ * Personal details override automatically via gitignored `src/config.local.js`.
  */
 
 const BASE_CONFIG = {
-  // Couple identity (generic showcase defaults for public repository)
   brideName: 'Aaradhya',
   groomName: 'Karthik',
   coupleMonogram: 'A & K',
   coupleAlbumTitle: 'Aaradhya & Karthik Wedding Album',
-  couplePdfPrefix: 'AaradhyaKarthik-Wedding-Album',
+  couplePdfPrefix: 'Wedding-Album',
   builderName: 'the wedding team',
 
-  // Wedding date & venue (ISO with IST offset)
   weddingDateISO: '2027-01-20T09:00:00+05:30',
   weddingDateDisplay: '20 January 2027',
   thankYouAfterISO: '2027-01-22T00:00:00+05:30',
 
-  // Two cities story
-  originCity: 'Bengaluru',
-  originCoords: [12.9716, 77.5946],
-  venueCity: 'Srirangam',
-  venueName: 'Sri Ranganathaswamy Temple Town, Srirangam',
-  venueAddress: 'Srirangam, Tiruchirappalli, Tamil Nadu 620006',
-  venueCoords: [10.8624, 78.6897],
-  venueMapsUrl: 'https://maps.google.com/?q=Srirangam,Tiruchirappalli,Tamil+Nadu',
+  // Flexible date-wise RSVP options (edit dates anytime — no function names required!)
+  rsvpDates: [
+    { id: '2027-01-18', label: '18 Jan 2027', day: 'Monday' },
+    { id: '2027-01-19', label: '19 Jan 2027', day: 'Tuesday' },
+    { id: '2027-01-20', label: '20 Jan 2027', day: 'Wednesday • Wedding Day' },
+  ],
 
-  // Artwork paths (public template defaults)
+  // Artwork paths (public defaults)
   coupleImage: '/couple/demo-couple.png',
   coupleFallbackImage: '/couple/demo-couple.png',
   wallpaperEmerald: '/couple/demo-couple.png',
   wallpaperMaroon: '/couple/demo-couple.png',
-
-  // Optional custom audio file (synthesized Web Audio sounds always work as fallback)
+  royalSilkBackdrop: '/og-cover.png',
+  ritualOonjalImage: '/og-cover.png',
+  ritualMuhurthamImage: '/og-cover.png',
   customNadaswaramUrl: '/audio/nadaswaram.mp3',
 
-  // Teams
-  teams: {
-    bride: {
-      id: 'bride',
-      color: '#8B1E3F', // Kumkum maroon
-      ring: '#B83359',
-      soft: '#F6DDE3',
-    },
-    groom: {
-      id: 'groom',
-      color: '#1D6B80', // Peacock blue
-      ring: '#2D8CA5',
-      soft: '#D9EEF4',
-    },
-  },
-
-  // Theme palette reference
+  // Clean royal mangalagaram palette reference
   palette: {
-    emerald: '#112A22',
-    gold: '#D4AF37',
-    alabaster: '#FBF8F3',
-    kumkum: '#8B1E3F',
-    turmeric: '#F2B632',
-    peacock: '#1D6B80',
+    ivory: '#FAF4E8',
+    kumkum: '#7A1833',
+    gold: '#C6972E',
+    turmeric: '#D99520',
+    peacock: '#1C5C69',
+    leaf: '#235A42',
+    sandal: '#2B1A13',
   },
 
-  // Popular cities for RSVP searchable dropdown
-  cities: [
-    { name: 'Srirangam', region: 'Tamil Nadu', lat: 10.8624, lng: 78.6897 },
-    { name: 'Tiruchirappalli (Trichy)', region: 'Tamil Nadu', lat: 10.7905, lng: 78.7047 },
-    { name: 'Bengaluru (Bangalore)', region: 'Karnataka', lat: 12.9716, lng: 77.5946 },
-    { name: 'Chennai', region: 'Tamil Nadu', lat: 13.0827, lng: 80.2707 },
-    { name: 'Madurai', region: 'Tamil Nadu', lat: 9.9252, lng: 78.1198 },
-    { name: 'Coimbatore', region: 'Tamil Nadu', lat: 11.0168, lng: 76.9558 },
-    { name: 'Thanjavur', region: 'Tamil Nadu', lat: 10.787, lng: 79.1378 },
-    { name: 'Kumbakonam', region: 'Tamil Nadu', lat: 10.9617, lng: 79.3881 },
-    { name: 'Salem', region: 'Tamil Nadu', lat: 11.6643, lng: 78.146 },
-    { name: 'Mysuru', region: 'Karnataka', lat: 12.2958, lng: 76.6394 },
-    { name: 'Hyderabad', region: 'Telangana', lat: 17.385, lng: 78.4867 },
-    { name: 'Kochi', region: 'Kerala', lat: 9.9312, lng: 76.2673 },
-    { name: 'Thiruvananthapuram', region: 'Kerala', lat: 8.5241, lng: 76.9366 },
-    { name: 'Mumbai', region: 'Maharashtra', lat: 19.076, lng: 72.8777 },
-    { name: 'Pune', region: 'Maharashtra', lat: 18.5204, lng: 73.8567 },
-    { name: 'New Delhi', region: 'Delhi', lat: 28.6139, lng: 77.209 },
-    { name: 'Kolkata', region: 'West Bengal', lat: 22.5726, lng: 88.3639 },
-    { name: 'Singapore', region: 'International', lat: 1.3521, lng: 103.8198 },
-    { name: 'Dubai', region: 'UAE', lat: 25.2048, lng: 55.2708 },
-    { name: 'London', region: 'UK', lat: 51.5072, lng: -0.1276 },
-    { name: 'San Francisco', region: 'USA', lat: 37.7749, lng: -122.4194 },
-    { name: 'New York', region: 'USA', lat: 40.7128, lng: -74.006 },
-    { name: 'Sydney', region: 'Australia', lat: -33.8688, lng: 151.2093 },
-    { name: 'Toronto', region: 'Canada', lat: 43.6532, lng: -79.3832 },
-  ],
-
-  // Event tags for Album organization & chapters (no timeline shown!)
+  // Simple generic album filter tags (no split functions / no chapters!)
   eventTags: [
     { id: 'all', key: 'album.tagAll' },
-    { id: 'muhurtham', key: 'album.tagMuhurtham' },
-    { id: 'reception', key: 'album.tagReception' },
-    { id: 'nalangu', key: 'album.tagNalangu' },
-    { id: 'family', key: 'album.tagFamily' },
-    { id: 'candid', key: 'album.tagCandid' },
+    { id: 'bride', key: 'album.tagBride' },
+    { id: 'groom', key: 'album.tagGroom' },
+    { id: 'candids', key: 'album.tagCandids' },
+    { id: 'look', key: 'album.tagLook' },
+    { id: 'venue', key: 'album.tagVenue' },
+    { id: 'feast', key: 'album.tagFeast' },
+    { id: 'rituals', key: 'album.tagRituals' },
   ],
 
-  // Fun caption chips (keys map to i18n)
-  captionChipKeys: [
-    'album.chip1',
-    'album.chip2',
-    'album.chip3',
-    'album.chip4',
-    'album.chip5',
-    'album.chip6',
-  ],
-
-  // Photo Bingo 3x3 items (keys map to i18n)
+  // Clean generic Photo Bingo 3x3 items
   bingoKeys: [
     'bingo.item1',
     'bingo.item2',
@@ -127,53 +68,48 @@ const BASE_CONFIG = {
     'bingo.item9',
   ],
 
-  // Trivia questions (8 fun questions — customize in config.local.js)
-  trivia: [
-    { id: 1, qKey: 'trivia.q1', opts: ['trivia.q1a', 'trivia.q1b', 'trivia.q1c', 'trivia.q1d'], answer: 0 },
-    { id: 2, qKey: 'trivia.q2', opts: ['trivia.q2a', 'trivia.q2b', 'trivia.q2c', 'trivia.q2d'], answer: 2 },
-    { id: 3, qKey: 'trivia.q3', opts: ['trivia.q3a', 'trivia.q3b', 'trivia.q3c', 'trivia.q3d'], answer: 1 },
-    { id: 4, qKey: 'trivia.q4', opts: ['trivia.q4a', 'trivia.q4b', 'trivia.q4c', 'trivia.q4d'], answer: 0 },
-    { id: 5, qKey: 'trivia.q5', opts: ['trivia.q5a', 'trivia.q5b', 'trivia.q5c', 'trivia.q5d'], answer: 3 },
-    { id: 6, qKey: 'trivia.q6', opts: ['trivia.q6a', 'trivia.q6b', 'trivia.q6c', 'trivia.q6d'], answer: 1 },
-    { id: 7, qKey: 'trivia.q7', opts: ['trivia.q7a', 'trivia.q7b', 'trivia.q7c', 'trivia.q7d'], answer: 0 },
-    { id: 8, qKey: 'trivia.q8', opts: ['trivia.q8a', 'trivia.q8b', 'trivia.q8c', 'trivia.q8d'], answer: 2 },
+  // Sacred Tamil Wedding Rituals highlighted cinematically (no timeline!)
+  rituals: [
+    { id: 'kaashi', tamil: 'காசி யாத்ரா', title: 'Kaashi Yaatra', desc: 'A playful traditional procession where the bride’s family persuades the groom to embrace grihastha life.', imageKey: 'ritualOonjalImage' },
+    { id: 'maalai', tamil: 'மாலை மாற்றல்', title: 'Maalai Maatral', desc: 'Exchanging fragrant jasmine and rose garlands three times amidst laughter and cheers.', imageKey: 'ritualOonjalImage' },
+    { id: 'oonjal', tamil: 'ஊஞ்சல்', title: 'Oonjal', desc: 'Gently swaying on a flower-decked swing while elders sing traditional lullabies and bless the couple.', imageKey: 'ritualOonjalImage' },
+    { id: 'muhurtham', tamil: 'முகூர்த்தம்', title: 'Muhurtham & Thaali', desc: 'The sacred golden moment beneath the temple blessing, accompanied by auspicious Nadaswaram & Thavil.', imageKey: 'ritualMuhurthamImage' },
+    { id: 'saptapadi', tamil: 'சப்தபதி', title: 'Saptapadi', desc: 'Seven sacred steps together around the ceremonial fire, promising friendship, harmony, and lifelong grace.', imageKey: 'ritualMuhurthamImage' },
+    { id: 'arundhati', tamil: 'அருந்ததி', title: 'Arundhati', desc: 'Gazing skyward together towards the twin stars — timeless symbols of devotion and partnership.', imageKey: 'ritualMuhurthamImage' },
   ],
 
-  // Family Recipe Card inside the Digital Thamboolam sealed letter
+  // Traditional Sweet Recipe inside Digital Thamboolam Sealed Letter
   familyRecipe: {
-    title: 'Degree Filter Coffee (Davara-Tumbler)',
-    subtitle: 'Trichy–Bengaluru House Blend',
-    prepTime: '10 mins',
-    serves: '2 cups',
+    title: 'Sakkara Pongal (Temple Sweet Pongal)',
+    subtitle: 'Traditional Auspicious Celebration Sweet',
+    prepTime: '30 mins',
+    serves: '4 bowls',
     ingredients: [
-      '2 tbsp freshly ground coffee (80% Arabica, 20% chicory)',
-      '120 ml boiling hot water',
-      '200 ml full-cream milk, boiled frothy',
-      '2 tsp raw cane sugar (or to taste)',
+      '1 cup raw rice + ¼ cup yellow moong dal',
+      '1½ cups powdered jaggery, melted & strained',
+      '4 tbsp pure cow ghee',
+      'Cashews, golden raisins, cardamom & a pinch of edible camphor',
     ],
     steps: [
-      'Press coffee powder lightly in the upper brass filter chamber.',
-      'Pour boiling water, cover, and wait 8 minutes for thick first decoction.',
-      'Warm milk with sugar until bubbling; stir in 3 tbsp rich decoction.',
-      'Pull high between davara and tumbler until crowned with golden foam.',
+      'Dry roast moong dal until gently fragrant, then pressure cook with rice and 3½ cups water until soft.',
+      'Stir in warm strained jaggery syrup over low flame until glossy and rich.',
+      'Fold in cardamom powder, a tiny pinch of edible camphor, and golden ghee-roasted cashews & raisins.',
+      'Serve warm with auspicious blessings.',
     ],
-    secretTip: 'Served best alongside morning jasmine, old film songs, and warm conversation.',
+    secretTip: 'Offered with love to celebrate bright new beginnings.',
   },
 };
 
-// Auto-load optional gitignored personal overrides without breaking public builds
 const localModules = import.meta.glob('./config.local.js', { eager: true });
 const localOverride = localModules['./config.local.js']?.localConfig || {};
 
 export const CONFIG = {
   ...BASE_CONFIG,
   ...localOverride,
-  teams: { ...BASE_CONFIG.teams, ...(localOverride.teams || {}) },
   palette: { ...BASE_CONFIG.palette, ...(localOverride.palette || {}) },
   familyRecipe: { ...BASE_CONFIG.familyRecipe, ...(localOverride.familyRecipe || {}) },
 };
 
-// Environment helpers (public values only)
 export const ENV = {
   appsScriptUrl: (import.meta.env.VITE_APPS_SCRIPT_URL || '').trim(),
   inviteVideoDriveId: (import.meta.env.VITE_INVITE_VIDEO_DRIVE_ID || '').trim(),

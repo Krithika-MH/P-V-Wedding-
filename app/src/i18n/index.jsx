@@ -9,25 +9,15 @@ import { CONFIG } from '../config.js';
 import { getStored, setStored } from '../utils/storage.js';
 
 export const LANGUAGES = [
-  { code: 'ta', native: 'தமிழ்', label: 'Tamil', font: 'Noto Serif Tamil' },
   { code: 'en', native: 'English', label: 'English', font: 'Cormorant Garamond' },
+  { code: 'ta', native: 'தமிழ்', label: 'Tamil', font: 'Noto Serif Tamil' },
+  { code: 'hi', native: 'हिन्दी', label: 'Hindi', font: 'Noto Serif Devanagari' },
   { code: 'kn', native: 'ಕನ್ನಡ', label: 'Kannada', font: 'Noto Serif Kannada' },
   { code: 'te', native: 'తెలుగు', label: 'Telugu', font: 'Noto Serif Telugu' },
-  { code: 'hi', native: 'हिन्दी', label: 'Hindi', font: 'Noto Serif Devanagari' },
   { code: 'ml', native: 'മലയാളം', label: 'Malayalam', font: 'Noto Serif Malayalam' },
 ];
 
 const DICTS = { en, ta, kn, te, hi, ml };
-
-function detectBrowserLanguage() {
-  const nav = (navigator.language || 'en').toLowerCase();
-  if (nav.startsWith('ta')) return 'ta';
-  if (nav.startsWith('kn')) return 'kn';
-  if (nav.startsWith('te')) return 'te';
-  if (nav.startsWith('hi')) return 'hi';
-  if (nav.startsWith('ml')) return 'ml';
-  return 'en';
-}
 
 function getByPath(obj, path) {
   return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
@@ -38,8 +28,6 @@ export function interpolate(str, vars = {}) {
   const merged = {
     bride: CONFIG.brideName,
     groom: CONFIG.groomName,
-    origin: CONFIG.originCity,
-    venue: CONFIG.venueCity,
     date: CONFIG.weddingDateDisplay,
     builder: CONFIG.builderName,
     ...vars,
@@ -48,18 +36,19 @@ export function interpolate(str, vars = {}) {
 }
 
 export async function ensureLanguageFontLoaded(langCode) {
-  const entry = LANGUAGES.find((l) => l.code === langCode) || LANGUAGES[1];
+  const entry = LANGUAGES.find((l) => l.code === langCode) || LANGUAGES[0];
   try {
     if (document.fonts && document.fonts.load) {
       await Promise.all([
         document.fonts.load(`600 32px "${entry.font}"`),
         document.fonts.load('600 36px "Cormorant Garamond"'),
+        document.fonts.load('600 28px "Noto Serif Tamil"'),
         document.fonts.load('500 28px "Caveat"'),
       ]);
       await document.fonts.ready;
     }
   } catch {
-    // Graceful fallback if fonts API fails
+    // fallback gracefully
   }
 }
 
@@ -67,8 +56,9 @@ const I18nContext = createContext(null);
 
 export function I18nProvider({ children }) {
   const stored = getStored('wedding_lang', null);
-  const [lang, setLangState] = useState(stored && DICTS[stored] ? stored : detectBrowserLanguage());
-  const [hasChosenLang, setHasChosenLang] = useState(Boolean(stored && DICTS[stored]));
+  // Start directly in the wedding welcome (NO blocking language selection screen!)
+  const [lang, setLangState] = useState(stored && DICTS[stored] ? stored : 'en');
+  const [hasChosenLang, setHasChosenLang] = useState(true);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-lang', lang);
@@ -76,13 +66,11 @@ export function I18nProvider({ children }) {
     ensureLanguageFontLoaded(lang);
   }, [lang]);
 
-  const setLanguage = useCallback((code, markChosen = true) => {
+  const setLanguage = useCallback((code) => {
     if (!DICTS[code]) return;
     setLangState(code);
-    if (markChosen) {
-      setStored('wedding_lang', code);
-      setHasChosenLang(true);
-    }
+    setStored('wedding_lang', code);
+    setHasChosenLang(true);
   }, []);
 
   const t = useCallback(

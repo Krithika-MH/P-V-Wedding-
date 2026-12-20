@@ -53,9 +53,19 @@ export async function fetchRsvps() {
 
 export async function submitRsvp(entry) {
   if (!IS_LIVE_BACKEND) {
-    const id = 'local_' + Date.now();
-    const record = { ...entry, id, timestamp: new Date().toISOString(), checkedIn: false };
     const local = getStored('demo_rsvps', []);
+    const idx = local.findIndex(
+      (r) =>
+        String(r.name || '').trim().toLowerCase() === String(entry.name || '').trim().toLowerCase() &&
+        (!entry.phone || String(r.phone || '').trim() === String(entry.phone || '').trim())
+    );
+    if (idx >= 0) {
+      local[idx] = { ...local[idx], ...entry, timestamp: new Date().toISOString() };
+      setStored('demo_rsvps', local);
+      return { ok: true, id: local[idx].id, updated: true, demo: true };
+    }
+    const id = 'local_' + Date.now();
+    const record = { ...entry, id, timestamp: new Date().toISOString() };
     setStored('demo_rsvps', [...local, record]);
     return { ok: true, id, demo: true };
   }

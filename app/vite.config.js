@@ -23,9 +23,9 @@ function readLocalHtmlMeta() {
     const groom = raw.match(/groomName:\s*['"]([^'"]+)['"]/)?.[1];
     if (bride && groom) {
       return {
-        title: `${bride} weds ${groom} — Srirangam`,
-        description: `Join ${bride} & ${groom} at Srirangam. RSVP, share photos, leave wishes, and take home a digital thamboolam.`,
-        ogTitle: `${bride} weds ${groom} • Srirangam`,
+        title: `${bride} weds ${groom} — Wedding Celebration`,
+        description: `Celebrate the wedding of ${bride} & ${groom}. RSVP by date, share photos, leave wishes, and receive your digital Thamboolam.`,
+        ogTitle: `${bride} weds ${groom}`,
       };
     }
   } catch {

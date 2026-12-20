@@ -87,30 +87,31 @@ export function generateKolamPaths(name = 'Guest', size = 300) {
   return { paths, dots, symmetry, seed };
 }
 
+import { generateVerifiedSikkuKolam } from './sikkuEngine.js';
+
 /**
- * Draws a name-seeded sikku kolam onto any 2D Canvas context.
+ * Draws a mathematically verified single-closed-loop mirror-curve Sikku Kolam onto Canvas!
  */
-export function drawKolamOnCanvas(ctx, name, cx, cy, size, strokeColor = '#D4AF37', lineWidth = 2.4, alpha = 0.9) {
-  const { paths, dots } = generateKolamPaths(name, size);
+export function drawKolamOnCanvas(ctx, name, cx, cy, size, strokeColor = '#D4AF37', lineWidth = 2.8, alpha = 0.92) {
+  const k = generateVerifiedSikkuKolam(name || 'Guest', size);
+  const vb = k.fallback ? 200 : k.size;
+  const sc = size / vb;
   ctx.save();
   ctx.translate(cx - size / 2, cy - size / 2);
+  ctx.scale(sc, sc);
   ctx.globalAlpha = alpha;
   ctx.strokeStyle = strokeColor;
-  ctx.fillStyle = strokeColor;
-  ctx.lineWidth = lineWidth;
+  ctx.lineWidth = lineWidth / sc;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  paths.forEach((d, idx) => {
-    const p = new Path2D(d);
-    ctx.globalAlpha = idx === 2 ? alpha * 0.55 : alpha;
-    ctx.stroke(p);
-  });
+  ctx.stroke(new Path2D(k.d));
 
-  ctx.globalAlpha = alpha * 0.95;
-  dots.forEach((dot) => {
+  ctx.fillStyle = strokeColor === '#D4AF37' || strokeColor === '#C89828' ? '#841B38' : '#FAF3E3';
+  const dotR = Math.max(2.6, 3.8 / sc);
+  k.dots.forEach(([x, y]) => {
     ctx.beginPath();
-    ctx.arc(dot.x, dot.y, Math.max(1.8, dot.r), 0, Math.PI * 2);
+    ctx.arc(x, y, dotR, 0, Math.PI * 2);
     ctx.fill();
   });
   ctx.restore();

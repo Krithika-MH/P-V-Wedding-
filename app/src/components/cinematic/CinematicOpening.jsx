@@ -1,317 +1,196 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import gsap from 'gsap';
 import { Sparkles, FastForward } from 'lucide-react';
-import { KuthuvilakkuSVG, RajaGopuramSVG, SikkuKolamSVG } from '../art/RoyalSVGs.jsx';
-import { useI18n } from '../../i18n/index.jsx';
+import { PVMonogramLogo, KuthuvilakkuSVG } from '../art/RoyalSVGs.jsx';
+import { SikkuKolam } from '../art/SikkuKolam.jsx';
+import { TamilWeddingStageBackdrop } from '../art/TamilWeddingStageBackdrop.jsx';
+import { VarmalaScene } from './VarmalaScene.jsx';
 import { sound } from '../../utils/sound.js';
 import { haptic } from '../../utils/haptics.js';
-import { CONFIG, isThankYouActive } from '../../config.js';
+import { CONFIG } from '../../config.js';
 
 /**
- * Unforgettable film-style opening storyboard:
- *   Stage 1 (lamp): Single brass Kuthuvilakku -> "Tap to light the lamp"
- *   Stage 2 (dawn): Flame ignites with rising embers & rays, Kolam draws itself,
- *                   Srirangam gopuram rises over Kaveri as sky turns indigo -> gold,
- *                   birds glide & bronze temple bell resonates.
- *   Stage 3 (doors): Carved temple doors with gold studs swing open into the hero!
+ * Refined 3-Act Cinematic Tamil Wedding Entrance (plays on EVERY refresh, always skippable):
+ *   Act 1 (seal)    : Real painted temple backdrop + authentic Sikku Kolam + custom P & V Wax Seal
+ *                     ("வணக்கம்" -> "Welcome to the wedding of [Couple]" -> "[Date]")
+ *   Act 2 (lamp)    : Light the Peacock Brass Kuthuvilakku Lamp -> AUTO-PLAYS real uploaded Nadaswaram MP3!
+ *   Act 3 (varmala) : TRUE GSAP Timeline rigged character acting (VarmalaScene):
+ *                     No garlands at start -> walk in -> Bride garlands Groom -> Groom garlands Bride
+ *                     -> cross-fade seamlessly into their lifelike royal portrait!
  */
 export function CinematicOpening({ onComplete, liteMode = false }) {
-  const { t } = useI18n();
-  const [stage, setStage] = useState('lamp'); // lamp | dawn | doors
+  const [stage, setStage] = useState('seal'); // seal | lamp | varmala
   const [lit, setLit] = useState(false);
-  const canvasRef = useRef(null);
-  const rootRef = useRef(null);
-  const timerIds = useRef([]);
-  const thankYou = isThankYouActive();
+  const [phaseText, setPhaseText] = useState('Here come the Bride & Groom');
+  const timers = useRef([]);
 
-  useEffect(() => {
-    return () => {
-      timerIds.current.forEach(clearTimeout);
-    };
-  }, []);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  // Rising golden embers & soft light bloom on Canvas when lamp ignites
-  useEffect(() => {
-    if (!lit || liteMode || !canvasRef.current) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const particles = Array.from({ length: 46 }).map(() => ({
-      x: canvas.width / 2 + (Math.random() - 0.5) * 140,
-      y: canvas.height * 0.48 + (Math.random() - 0.5) * 60,
-      vy: -0.7 - Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 0.9,
-      r: 1.5 + Math.random() * 2.8,
-      alpha: 0.45 + Math.random() * 0.55,
-      color: Math.random() > 0.35 ? '#F6E8B1' : '#F2B632',
-    }));
-
-    let raf;
-    const loop = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.alpha -= 0.0035;
-        if (p.alpha <= 0 || p.y < 0) {
-          p.x = canvas.width / 2 + (Math.random() - 0.5) * 260;
-          p.y = canvas.height * 0.72 + Math.random() * 120;
-          p.alpha = 0.5 + Math.random() * 0.45;
-        }
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-      raf = requestAnimationFrame(loop);
-    };
-    loop();
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-    };
-  }, [lit, liteMode]);
+  const handleOpenSeal = () => {
+    haptic(14);
+    sound.playSilk();
+    sound.playChime(1.05);
+    setStage('lamp');
+  };
 
   const handleLightLamp = () => {
     if (lit) return;
     setLit(true);
-    haptic([18, 40, 22]);
+    haptic([16, 28, 16]);
     sound.playFlame();
-    sound.playNadaswaramSwell();
+    sound.playNadaswaramSwell(); // Real uploaded Nadaswaram & Thavil MP3!
 
     if (liteMode) {
-      timerIds.current.push(setTimeout(() => onComplete(), 900));
+      timers.current.push(setTimeout(() => onComplete(), 1000));
       return;
     }
 
-    timerIds.current.push(
+    timers.current.push(
       setTimeout(() => {
         sound.playBell();
-        setStage('dawn');
-        // Animate kolam strokes drawing via GSAP
-        requestAnimationFrame(() => {
-          gsap.fromTo(
-            '.kolam-draw-path',
-            { strokeDasharray: 1, strokeDashoffset: 1 },
-            { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut', stagger: 0.2 }
-          );
-        });
-      }, 950)
-    );
-
-    timerIds.current.push(
-      setTimeout(() => {
-        sound.playSilk();
-        setStage('doors');
-      }, 3650)
-    );
-
-    timerIds.current.push(
-      setTimeout(() => {
-        onComplete();
-      }, 5050)
+        setStage('varmala');
+      }, 1350)
     );
   };
 
   return (
-    <div
-      ref={rootRef}
-      className="fixed inset-0 z-[130] overflow-hidden flex flex-col items-center justify-center bg-emerald-deep select-none"
-    >
-      {/* Always-accessible Skip button */}
+    <div className="fixed inset-0 z-[130] overflow-hidden flex flex-col items-center justify-center select-none bg-[#FAF3E3]">
+      <TamilWeddingStageBackdrop dark={stage === 'lamp'} seed={CONFIG.brideName + CONFIG.groomName} />
+
+      {/* Always-accessible Enter / Skip pill */}
       <button
         type="button"
         onClick={() => {
-          timerIds.current.forEach(clearTimeout);
+          timers.current.forEach(clearTimeout);
+          sound.playNadaswaramSwell();
           onComplete();
         }}
-        className="fixed top-4 right-4 z-[160] tap-target px-4 py-2 rounded-full bg-emerald-deep/75 border border-gold-antique/45 text-gold-pale text-xs uppercase tracking-[0.16em] flex items-center gap-1.5 hover:bg-emerald-mid transition-colors"
+        className="fixed top-4 right-4 z-[160] px-4 py-2 rounded-full bg-kumkum text-ivory border border-gold-bright text-[11px] uppercase tracking-[0.14em] font-semibold flex items-center gap-1.5 shadow-royal"
       >
-        <span>{t('common.skip')}</span>
+        <span>Enter</span>
         <FastForward className="w-3.5 h-3.5" />
       </button>
 
-      {/* Sky gradient transitioning from dark emerald/indigo to golden Srirangam dawn */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none"
-        animate={{
-          background:
-            stage === 'lamp'
-              ? lit
-                ? 'radial-gradient(circle at 50% 45%, #3B2F16 0%, #112A22 50%, #07130F 100%)'
-                : 'radial-gradient(circle at 50% 50%, #15352A 0%, #0B1D17 65%, #050E0B 100%)'
-              : 'linear-gradient(180deg, #1E2749 0%, #6B2A42 42%, #D49A48 76%, #112A22 100%)',
-        }}
-        transition={{ duration: 1.5, ease: 'easeInOut' }}
-      />
+      {/* ACT 1: ROYAL P & V WAX SEAL */}
+      <AnimatePresence>
+        {stage === 'seal' && (
+          <motion.div
+            key="seal"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.06 }}
+            transition={{ duration: 0.45 }}
+            className="relative z-20 flex flex-col items-center text-center px-5 max-w-sm w-full"
+          >
+            <SikkuKolam
+              seed={`${CONFIG.brideName}${CONFIG.groomName}`}
+              size={140}
+              variant="mandala"
+              animate={!liteMode}
+              stroke="#C89828"
+              dotColor="#841B38"
+              strokeWidth={3.8}
+              className="mb-3"
+            />
 
-      {/* Embers canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none z-10" />
+            <div className="w-full rounded-3xl p-6 sm:p-7 bg-[#FFFCF5]/95 border-2 border-gold-antique shadow-royal-lg">
+              <div className="h-[3px] w-20 mx-auto mb-3 bg-gradient-to-r from-leaf via-turmeric to-kumkum rounded-full" />
+              <p className="font-ta text-3xl sm:text-4xl font-bold text-kumkum">வணக்கம்</p>
+              <p className="text-[11px] uppercase tracking-[0.18em] text-peacock font-bold mt-2">
+                Welcome to the wedding of
+              </p>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-sandal mt-0.5 leading-tight">
+                {CONFIG.brideName} &amp; {CONFIG.groomName}
+              </h1>
+              <p className="text-xs font-semibold text-leaf mt-1 mb-5">
+                {CONFIG.weddingDateDisplay}
+              </p>
 
-      {/* STAGE 1: THE BRASS KUTHUVILAKKU LAMP */}
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.93 }}
+                onClick={handleOpenSeal}
+                className="mx-auto block rounded-full p-2 bg-gradient-to-br from-gold-pale via-gold-bright to-gold-muted shadow-gold-lg animate-pulse-gold cursor-pointer"
+                aria-label="Tap the seal to open"
+              >
+                <PVMonogramLogo size={76} variant="seal" />
+              </motion.button>
+              <p className="text-[11px] font-bold text-kumkum mt-3 uppercase tracking-[0.18em]">
+                Tap the seal to open
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ACT 2: LIGHT THE PEACOCK BRASS LAMP */}
       <AnimatePresence>
         {stage === 'lamp' && (
           <motion.div
             key="lamp"
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.08 }}
-            transition={{ duration: 0.7 }}
-            className="relative z-20 flex flex-col items-center text-center px-6"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 1.06 }}
+            transition={{ duration: 0.5 }}
+            className="relative z-20 flex flex-col items-center text-center px-5 max-w-md w-full"
           >
-            {thankYou && (
-              <p className="font-display text-2xl sm:text-3xl text-gold-pale mb-4 max-w-sm">
-                {t('opening.thankYouTitle')}
-              </p>
-            )}
+            <p className="text-xs uppercase tracking-[0.22em] text-gold-pale font-semibold mb-1">
+              Welcome to the wedding of
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-gold-shimmer mb-3">
+              {CONFIG.brideName} &amp; {CONFIG.groomName}
+            </h2>
+
             <button
               type="button"
               onClick={handleLightLamp}
-              aria-label={t('opening.tapToLight')}
-              className="group relative flex flex-col items-center focus:outline-none cursor-pointer"
+              aria-label="Tap to light the lamp"
+              className="relative flex flex-col items-center cursor-pointer focus:outline-none"
             >
-              {/* Soft radiating bloom after tap */}
               {lit && (
                 <motion.div
-                  initial={{ scale: 0.2, opacity: 0.9 }}
-                  animate={{ scale: 2.8, opacity: 0 }}
-                  transition={{ duration: 1.1, ease: 'easeOut' }}
-                  className="pointer-events-none absolute top-12 w-40 h-40 rounded-full bg-turmeric/60 blur-2xl"
+                  initial={{ scale: 0.2, opacity: 0.95 }}
+                  animate={{ scale: 3.4, opacity: 0 }}
+                  transition={{ duration: 1.2, ease: 'easeOut' }}
+                  className="pointer-events-none absolute top-10 w-36 h-36 rounded-full bg-gold-bright/80 blur-2xl"
                 />
               )}
-              <motion.div
-                animate={!lit ? { y: [0, -6, 0] } : { scale: [1, 1.04, 1] }}
-                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                <KuthuvilakkuSVG lit={lit} className="w-44 h-56 sm:w-52 sm:h-64 drop-shadow-[0_12px_28px_rgba(242,182,50,0.28)]" />
-              </motion.div>
-
-              <motion.div
-                animate={{ opacity: lit ? 0.5 : 1 }}
-                className="mt-5 px-6 py-3 rounded-full glass-royal border-gold-antique/55 animate-pulse-gold flex items-center gap-2"
-              >
-                <Sparkles className="w-4 h-4 text-gold-bright" />
-                <span className="font-display text-lg sm:text-xl font-semibold text-gold-pale tracking-wide">
-                  {t('opening.tapToLight')}
-                </span>
-              </motion.div>
-              <p className="mt-3 text-xs text-alabaster/65 tracking-wide">
-                {t('opening.tapToLightSub')}
+              <KuthuvilakkuSVG lit={lit} className="w-36 h-48 sm:w-44 sm:h-56 drop-shadow-[0_14px_28px_rgba(229,190,82,0.45)]" />
+              <div className="mt-4 px-6 py-3 rounded-full bg-ivory text-kumkum border-2 border-gold-bright shadow-gold-lg flex items-center gap-2 animate-pulse-gold">
+                <Sparkles className="w-4 h-4 text-turmeric" />
+                <span className="font-display text-lg sm:text-xl font-bold">Tap to light the lamp</span>
+              </div>
+              <p className="text-xs text-ivory/85 mt-2">
+                ♪ Nadaswaram &amp; Thavil begins on tap
               </p>
             </button>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* STAGE 2: KOLAM DAWN OVER SRIRANGAM & KAVERI */}
+      {/* ACT 3: TRUE GSAP RIGGED TAMIL VARMALA (MAALAI MAATRAL) CHARACTER ACTING */}
       <AnimatePresence>
-        {(stage === 'dawn' || stage === 'doors') && (
+        {stage === 'varmala' && (
           <motion.div
-            key="dawn"
+            key="varmala"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.9 }}
-            className="absolute inset-0 z-10 flex flex-col items-center justify-end pb-14 pointer-events-none"
+            transition={{ duration: 0.5 }}
+            className="relative z-20 flex flex-col items-center text-center px-4 w-full max-w-md"
           >
-            {/* Drawing Sikku Kolam sky halo */}
-            <div className="mb-4 opacity-85">
-              <SikkuKolamSVG
-                seed={`${CONFIG.brideName}${CONFIG.groomName}Dawn`}
-                size={280}
-                color="#F6E8B1"
-                strokeWidth={2}
-                draw={true}
-                className="w-56 h-56 sm:w-72 sm:h-72"
-              />
-            </div>
-
-            {/* Birds gliding across dawn sky */}
-            {!liteMode && (
-              <motion.div
-                initial={{ x: '-35vw', y: 0, opacity: 0 }}
-                animate={{ x: '35vw', y: -40, opacity: [0, 0.85, 0.85, 0] }}
-                transition={{ duration: 3.4, ease: 'easeInOut' }}
-                className="absolute top-[28%] flex gap-5 text-gold-pale/80 text-xl"
-              >
-                <span>︵</span>
-                <span className="-mt-2 text-base">︵</span>
-                <span className="text-sm">︵</span>
-              </motion.div>
-            )}
-
-            {/* Rising Raja Gopuram silhouette */}
-            <motion.div
-              initial={{ y: 80, opacity: 0, scale: 0.92 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              transition={{ duration: 1.4, ease: 'easeOut' }}
-              className="flex flex-col items-center"
-            >
-              <RajaGopuramSVG className="w-64 sm:w-80 h-auto" fill="#0E241C" stroke="#F0CF65" />
-              <div className="mt-1 text-center">
-                <p className="font-display text-3xl sm:text-5xl font-bold text-gold-shimmer tracking-wide">
-                  {CONFIG.brideName} &amp; {CONFIG.groomName}
-                </p>
-                <p className="text-xs sm:text-sm uppercase tracking-[0.26em] text-gold-pale/90 mt-1">
-                  {CONFIG.venueCity} • {CONFIG.weddingDateDisplay}
-                </p>
-              </div>
-            </motion.div>
-
-            {/* Flowing Kaveri gold lines */}
-            <svg viewBox="0 0 800 60" className="w-full h-14 mt-2" preserveAspectRatio="none">
-              <path d="M0 30 Q100 6 200 30 T400 30 T600 30 T800 30" stroke="#F0CF65" strokeWidth="2" fill="none" opacity="0.65" />
-              <path d="M0 44 Q100 24 200 44 T400 44 T600 44 T800 44" stroke="#D4AF37" strokeWidth="1.2" fill="none" opacity="0.4" />
-            </svg>
+            <p className="text-xs uppercase tracking-[0.22em] text-peacock font-bold mb-1">
+              {phaseText}
+            </p>
+            <h2 className="font-display text-3xl font-bold text-kumkum mb-3">
+              {CONFIG.brideName} &amp; {CONFIG.groomName}
+            </h2>
+            <VarmalaScene
+              onPhaseText={setPhaseText}
+              onComplete={onComplete}
+            />
           </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* STAGE 3: CARVED TEMPLE DOORS SWINGING OPEN */}
-      <AnimatePresence>
-        {stage === 'doors' && (
-          <div className="fixed inset-0 z-30 flex pointer-events-none" style={{ perspective: '1400px' }}>
-            {/* Left Carved Door */}
-            <motion.div
-              initial={{ rotateY: 0, x: '0%' }}
-              animate={{ rotateY: -78, x: '-100%' }}
-              transition={{ duration: 1.35, ease: [0.65, 0, 0.35, 1] }}
-              style={{ transformOrigin: 'left center' }}
-              className="w-1/2 h-full bg-gradient-to-r from-[#2D1B12] via-[#4A2B1B] to-[#3B2114] border-r-4 border-gold-antique flex flex-col justify-evenly items-end pr-6 sm:pr-10 shadow-2xl"
-            >
-              {[0, 1, 2, 3].map((row) => (
-                <div key={row} className="flex gap-5">
-                  <span className="w-4 h-4 rounded-full bg-gradient-to-br from-gold-bright to-gold-muted shadow" />
-                  <span className="w-4 h-4 rounded-full bg-gradient-to-br from-gold-bright to-gold-muted shadow" />
-                </div>
-              ))}
-            </motion.div>
-            {/* Right Carved Door */}
-            <motion.div
-              initial={{ rotateY: 0, x: '0%' }}
-              animate={{ rotateY: 78, x: '100%' }}
-              transition={{ duration: 1.35, ease: [0.65, 0, 0.35, 1] }}
-              style={{ transformOrigin: 'right center' }}
-              className="w-1/2 h-full bg-gradient-to-l from-[#2D1B12] via-[#4A2B1B] to-[#3B2114] border-l-4 border-gold-antique flex flex-col justify-evenly items-start pl-6 sm:pl-10 shadow-2xl"
-            >
-              {[0, 1, 2, 3].map((row) => (
-                <div key={row} className="flex gap-5">
-                  <span className="w-4 h-4 rounded-full bg-gradient-to-br from-gold-bright to-gold-muted shadow" />
-                  <span className="w-4 h-4 rounded-full bg-gradient-to-br from-gold-bright to-gold-muted shadow" />
-                </div>
-              ))}
-            </motion.div>
-          </div>
         )}
       </AnimatePresence>
     </div>

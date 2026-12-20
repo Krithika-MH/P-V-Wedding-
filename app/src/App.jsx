@@ -1,19 +1,20 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { I18nProvider, useI18n } from './i18n/index.jsx';
-import { LanguageTitleCard, LanguageModal } from './components/layout/LanguagePicker.jsx';
+import { I18nProvider } from './i18n/index.jsx';
+import { LanguageModal } from './components/layout/LanguagePicker.jsx';
 import { CinematicOpening } from './components/cinematic/CinematicOpening.jsx';
 import { TopBar } from './components/layout/TopBar.jsx';
 import { BottomNav } from './components/layout/BottomNav.jsx';
 import { SilkTransition } from './components/layout/SilkTransition.jsx';
 import { Toast } from './components/ui/Toast.jsx';
+import { GuestPassModal } from './components/ui/GuestPassModal.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { RsvpPage } from './pages/RsvpPage.jsx';
 import { AlbumPage } from './pages/AlbumPage.jsx';
 import { WishesPage } from './pages/WishesPage.jsx';
 import { TakeHomePage } from './pages/TakeHomePage.jsx';
+import { InviteVideoPage } from './pages/InviteVideoPage.jsx';
 import { ThankYouPage } from './pages/ThankYouPage.jsx';
-import { IS_LIVE_BACKEND } from './utils/api.js';
-import { getStored, setStored } from './utils/storage.js';
+import { getStored, setStored, getGuestProfile } from './utils/storage.js';
 import { sound } from './utils/sound.js';
 
 function detectLiteMode() {
@@ -25,19 +26,18 @@ function detectLiteMode() {
 }
 
 function WeddingAppShell() {
-  const { t, hasChosenLang } = useI18n();
-  const [openingDone, setOpeningDone] = useState(() => getStored('wedding_opening_done', false));
-  const [activeTab, setActiveTab] = useState('home'); // home | rsvp | album | wishes | takehome | thankyou
+  // Always accessible on EVERY refresh so guests & hosts can experience the lamp welcome from start!
+  const [openingDone, setOpeningDone] = useState(false);
+  const [activeTab, setActiveTab] = useState('home'); // home | rsvp | album | wishes | takehome | video | thankyou
   const [silkWipe, setSilkWipe] = useState(false);
   const [langModalOpen, setLangModalOpen] = useState(false);
+  const [guestPassOpen, setGuestPassOpen] = useState(false);
+  const [guestProfile, setGuestProfile] = useState(() => getGuestProfile());
   const [muted, setMuted] = useState(false);
   const [largeText, setLargeText] = useState(() => getStored('wedding_large_text', false));
   const [liteMode] = useState(() => detectLiteMode());
   const [toastMsg, setToastMsg] = useState('');
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [showCoachMark, setShowCoachMark] = useState(() => !getStored('wedding_coach_dismissed', false));
   const [bingoCaption, setBingoCaption] = useState('');
-  const [takeHomeFocus, setTakeHomeFocus] = useState('tray');
 
   useEffect(() => {
     document.documentElement.classList.toggle('text-large', largeText);
@@ -68,79 +68,45 @@ function WeddingAppShell() {
       setTimeout(() => {
         setActiveTab(nextTab);
         window.scrollTo({ top: 0 });
-      }, 170);
-      setTimeout(() => setSilkWipe(false), 450);
+      }, 150);
+      setTimeout(() => setSilkWipe(false), 400);
     } else {
       setActiveTab(nextTab);
       window.scrollTo({ top: 0 });
     }
   }, [activeTab, liteMode]);
 
-  const handleFinishOpening = () => {
-    setOpeningDone(true);
-    setStored('wedding_opening_done', true);
-  };
-
-  const handleReplayOpening = () => {
-    setOpeningDone(false);
-    setStored('wedding_opening_done', false);
-  };
-
-  const dismissCoach = () => {
-    setShowCoachMark(false);
-    setStored('wedding_coach_dismissed', true);
-  };
-
-  // Screen 0: Film-style language choice card (first visit only)
-  if (!hasChosenLang) {
-    return <LanguageTitleCard />;
-  }
-
-  // Screen 1: Cinematic Opening (plays once per device, always skippable & replayable)
   if (!openingDone) {
-    return <CinematicOpening onComplete={handleFinishOpening} liteMode={liteMode} />;
+    return <CinematicOpening onComplete={() => setOpeningDone(true)} liteMode={liteMode} />;
   }
 
   return (
-    <div className="min-h-dvh bg-emerald-temple text-alabaster relative">
+    <div className="min-h-dvh bg-ivory text-sandal relative">
       <TopBar
         muted={muted}
         onToggleMute={() => setMuted((m) => !m)}
         largeText={largeText}
         onToggleLargeText={() => setLargeText((l) => !l)}
         onOpenLanguage={() => setLangModalOpen(true)}
-        scrollProgress={activeTab === 'home' ? scrollProgress : 0.15}
       />
 
-      {/* Subtle Preview Mode Banner when backend URL is not yet connected */}
-      {!IS_LIVE_BACKEND && (
-        <div className="fixed top-[58px] inset-x-0 z-40 px-3 py-1 bg-gold-antique/92 text-emerald-deep text-[10px] sm:text-[11px] font-semibold text-center truncate">
-          {t('common.demoBanner')}
-        </div>
-      )}
-
-      <main className={!IS_LIVE_BACKEND ? 'pt-6' : ''}>
+      <main>
         {activeTab === 'home' && (
           <HomePage
             onNavigate={navigate}
-            onReplayOpening={handleReplayOpening}
+            onReplayOpening={() => setOpeningDone(false)}
             onOpenAlbumUpload={(caption) => {
               setBingoCaption(caption);
               navigate('album');
             }}
+            onOpenGuestPass={() => setGuestPassOpen(true)}
+            guestProfile={guestProfile}
             onToast={showToast}
             liteMode={liteMode}
-            onScrollProgress={setScrollProgress}
           />
         )}
         {activeTab === 'rsvp' && (
-          <RsvpPage
-            onToast={showToast}
-            onOpenDigiMe={() => {
-              setTakeHomeFocus('digime');
-              navigate('takehome');
-            }}
-          />
+          <RsvpPage onToast={showToast} onProfileChange={setGuestProfile} />
         )}
         {activeTab === 'album' && (
           <AlbumPage
@@ -150,21 +116,26 @@ function WeddingAppShell() {
           />
         )}
         {activeTab === 'wishes' && <WishesPage onToast={showToast} />}
-        {activeTab === 'takehome' && (
-          <TakeHomePage onToast={showToast} initialFocus={takeHomeFocus} />
-        )}
+        {activeTab === 'takehome' && <TakeHomePage onToast={showToast} />}
+        {activeTab === 'video' && <InviteVideoPage onToast={showToast} />}
         {activeTab === 'thankyou' && <ThankYouPage onNavigate={navigate} />}
       </main>
 
       <BottomNav
-        activeTab={activeTab === 'thankyou' ? 'home' : activeTab}
+        activeTab={activeTab === 'thankyou' || activeTab === 'video' ? 'home' : activeTab}
         onChange={navigate}
-        showCoachMark={showCoachMark && activeTab === 'home'}
-        onDismissCoach={dismissCoach}
       />
 
       <SilkTransition active={silkWipe} />
       <LanguageModal open={langModalOpen} onClose={() => setLangModalOpen(false)} />
+      <GuestPassModal
+        open={guestPassOpen}
+        onClose={() => setGuestPassOpen(false)}
+        onChange={(p) => {
+          setGuestProfile(p);
+          showToast(p?.name ? `Welcome, ${p.name}!` : 'Signed out');
+        }}
+      />
       <Toast message={toastMsg} />
     </div>
   );
